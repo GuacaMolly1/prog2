@@ -1,6 +1,6 @@
 """ MA3.py
 
-Student:
+Student: 
 Mail:
 Reviewed by:
 Date reviewed:
@@ -83,23 +83,16 @@ def sphere_volume_parallel1(n,d,np=10):
 
 #Ex4: parallel code - parallelize actual computations by splitting data
 def sphere_volume_parallel2(n,d,np=10):
+
     #n is the number of points
     # d is the number of dimensions of the sphere
     #np is the number of processes
-    coords = []
-    count = 1
-    while count <= n:
-        with future.ProcessPoolExecutor() as ex:
-            coord = [random.uniform(-1, 1) for i in range(d)]
-            list(ex.map(lambda x: x**2, coord))
-        coords.append(coord)
-        count +=1
-    with future.ProcessPoolExecutor() as ex:
-        coords_added = list(ex.map(sum(), coords))
-    red = list(filter(lambda x: x<=1, coords_added))
     
-    vol = float((2**d)*len(red)/n)
-    return vol
+    N = [n//np]*np 
+    with future.ProcessPoolExecutor() as ex:
+        results = list(ex.map(sphere_volume, N, [d]*np))
+    average = sum(results)/len(results)
+    return average 
     
     
 def main():
